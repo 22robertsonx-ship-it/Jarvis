@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#05090d">
+<title>J.A.R.V.I.S. — Personal Interface</title>
+<style>
+:root{--bg:#05090d;--panel:#0a1118;--panel2:#0d1821;--line:#183343;--cyan:#55d9f2;--cyan2:#1b8da8;--muted:#78909d;--text:#dceaf0;--good:#75d6ad;--warn:#e7bd73;--red:#e98282}
+*{box-sizing:border-box}html{background:var(--bg);color-scheme:dark}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#10232d 0%,#071017 38%,#04070a 78%);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+button,input,textarea,select{font:inherit}button{cursor:pointer}
+.shell{max-width:1160px;margin:auto;padding:22px 18px 60px}
+header{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:12px 4px 22px;border-bottom:1px solid #17303c}
+.brand{display:flex;align-items:center;gap:13px}.mark{width:44px;height:44px;border:1px solid var(--cyan2);border-radius:50%;display:grid;place-items:center;color:var(--cyan);font-weight:300;letter-spacing:2px;box-shadow:0 0 22px #1b8da822,inset 0 0 14px #1b8da822}
+h1{font-size:17px;letter-spacing:4px;font-weight:500;margin:0}.sub{color:var(--muted);font-size:10px;letter-spacing:2.2px;margin-top:3px}.clock{text-align:right;color:var(--cyan);font-variant-numeric:tabular-nums;font-size:19px}.clock small{display:block;color:var(--muted);font-size:10px;letter-spacing:1.4px}
+.statusline{display:flex;gap:9px;align-items:center;color:var(--muted);font-size:11px;letter-spacing:1px;margin:18px 2px}.dot{width:7px;height:7px;border-radius:50%;background:var(--good);box-shadow:0 0 9px var(--good)}.dot.off{background:var(--warn);box-shadow:0 0 9px #e7bd7377}
+.grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(300px,.8fr);gap:16px;margin-top:15px}.panel{background:linear-gradient(145deg,#0b141c,#070d12);border:1px solid var(--line);border-radius:13px;padding:18px;box-shadow:0 12px 40px #0005;min-width:0}.panel h2{font-size:11px;letter-spacing:2.3px;font-weight:600;color:var(--cyan);margin:0 0 15px;text-transform:uppercase}.panel h3{font-size:13px;font-weight:500;margin:0 0 9px;color:#c7dbe3}
+.hero{grid-column:1/-1;display:grid;grid-template-columns:160px 1fr;align-items:center;gap:22px;padding:22px}
+.orb{width:132px;height:132px;margin:auto;border-radius:50%;border:1px solid #25728a;position:relative;display:grid;place-items:center;box-shadow:0 0 32px #1d9cbb22,inset 0 0 28px #1d9cbb1c;animation:pulse 5s ease-in-out infinite}
+.orb:before,.orb:after{content:"";position:absolute;border:1px solid #1b5264;border-radius:50%;inset:12px;transform:rotateX(67deg)}.orb:after{inset:0;transform:rotateY(68deg)}.orb span{font-size:30px;color:var(--cyan);font-weight:200;letter-spacing:3px;text-shadow:0 0 18px #55d9f2aa}
+@keyframes pulse{50%{box-shadow:0 0 48px #1d9cbb35,inset 0 0 35px #1d9cbb2c}}
+.hero-title{font-size:21px;letter-spacing:2px;margin:0 0 5px}.hero p{color:var(--muted);margin:0;font-size:13px}.hero .hint{color:#9db3bd;margin-top:12px;font-size:12px}
+.chatlog{height:300px;overflow:auto;padding:4px 2px 12px;display:flex;flex-direction:column;gap:11px;scroll-behavior:smooth}.msg{max-width:92%;padding:10px 12px;border-radius:9px;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}.msg.jarvis{align-self:flex-start;background:#0d1c25;border:1px solid #183b4b;color:#cde3eb}.msg.user{align-self:flex-end;background:#102a35;border:1px solid #1d6073;color:#e5f8fc}.msg .who{font-size:9px;letter-spacing:1.6px;color:var(--cyan);display:block;margin-bottom:4px}
+.chatentry{display:flex;gap:8px;margin-top:10px}.chatentry input{flex:1;min-width:0}
+input,textarea,select{width:100%;background:#060d12;border:1px solid #1c3947;color:var(--text);border-radius:7px;padding:10px 11px;outline:none}input:focus,textarea:focus,select:focus{border-color:var(--cyan2);box-shadow:0 0 0 2px #55d9f21a}
+button{background:#10232d;border:1px solid #236074;color:var(--cyan);padding:9px 13px;border-radius:7px;font-size:11px;letter-spacing:1px;text-transform:uppercase}button:hover{background:#15313d}button.primary{background:#123746;border-color:#2b8ba5;color:#d8f8ff}button.ghost{background:transparent;border-color:#25404b;color:#a6bbc4}button.danger{border-color:#653a40;color:#e99a9a}button:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;gap:9px;align-items:center}.row>*{min-width:0}.between{justify-content:space-between}.muted{color:var(--muted)}.tiny{font-size:10px}.small{font-size:12px}
+.task-form{display:grid;grid-template-columns:1fr 145px 105px auto;gap:7px;margin-bottom:14px}
+.tasklist{display:flex;flex-direction:column;gap:7px}.task{display:grid;grid-template-columns:20px 1fr auto;gap:9px;align-items:center;background:#09131a;border:1px solid #162f3b;border-radius:8px;padding:10px}.task.done{opacity:.48}.task.done .taskname{text-decoration:line-through}.taskname{font-size:13px;overflow-wrap:anywhere}.taskmeta{font-size:10px;color:var(--muted);margin-top:3px}.task input[type=checkbox]{width:16px;height:16px;accent-color:var(--cyan)}.task-actions{display:flex;gap:5px}.task-actions button{padding:5px 7px;font-size:9px}
+.calendarbox{border-top:1px solid #18313d;margin-top:16px;padding-top:14px}.calendarbox p{font-size:11px;color:var(--muted);margin:5px 0 11px}.calendar-links{display:flex;flex-direction:column;gap:7px;margin-top:10px}.cal-link{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border:1px solid #234453;border-radius:7px;color:#c6edf5;text-decoration:none;font-size:12px}.cal-link:hover{background:#10232d}
+.setting{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #142b36}.setting:last-child{border:0}.setting label{font-size:12px;color:#c0d0d7}.setting select{max-width:170px;padding:7px}.switch{width:42px;height:23px;position:relative;flex:none}.switch input{opacity:0;width:0;height:0}.slider{position:absolute;inset:0;border-radius:20px;background:#263b44;transition:.2s}.slider:before{content:"";position:absolute;width:17px;height:17px;left:3px;top:3px;background:#9aabb1;border-radius:50%;transition:.2s}.switch input:checked+.slider{background:#17617a}.switch input:checked+.slider:before{transform:translateX(19px);background:#c5f7ff}
+.progress{height:5px;background:#13252e;border-radius:9px;overflow:hidden;margin:10px 0}.progress span{display:block;height:100%;width:0;background:var(--cyan);transition:width .2s}.memory-list{display:flex;flex-wrap:wrap;gap:6px}.memory{border:1px solid #1b3945;border-radius:20px;padding:5px 9px;font-size:11px;color:#b9d3dc}.memory button{border:0;padding:0 0 0 7px;background:none;color:var(--muted);font-size:12px}
+.footer{text-align:center;color:#49616c;font-size:9px;letter-spacing:2px;margin:25px 0 0}.empty{padding:20px 8px;text-align:center;color:#607783;font-size:12px}
+@media(max-width:760px){.shell{padding:12px 11px 35px}.grid{grid-template-columns:1fr}.hero{grid-column:auto;grid-template-columns:100px 1fr;padding:15px}.orb{width:90px;height:90px}.orb span{font-size:22px}.hero-title{font-size:17px}.task-form{grid-template-columns:1fr 1fr}.task-form input:first-child{grid-column:1/-1}.task-form button{grid-column:1/-1}.clock{font-size:16px}.chatlog{height:260px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header>
+ <div class="brand"><div class="mark">J</div><div><h1>J.A.R.V.I.S.</h1><div class="sub">PERSONAL INTELLIGENCE SYSTEM</div></div></div>
+ <div class="clock"><span id="clock">--:--:--</span><small id="date">INITIALISING</small></div>
+</header>
+<div class="statusline"><span class="dot" id="statusDot"></span><span id="statusText">LOCAL SYSTEM READY</span><span style="margin-left:auto" id="gpuStatus">WEBGPU: NOT TESTED</span></div>
+<div class="grid">
+ <section class="panel hero">
+  <div class="orb"><span>J</span></div>
+  <div><div class="sub">GOOD DAY</div><h2 class="hero-title">At your service.</h2><p id="greeting">All local systems are standing by.</p><div class="hint">“I shall endeavour to keep things running smoothly. A modest ambition, naturally.”</div></div>
+ </section>
+ <section class="panel">
+  <h2>01 / Conversation</h2>
+  <div class="chatlog" id="chatlog"><div class="msg jarvis"><span class="who">J.A.R.V.I.S.</span>Good day. I am ready when you are. You can ask me to help organise tasks, or load my local AI model for more open-ended conversation.</div></div>
+  <form class="chatentry" id="chatForm"><input id="chatInput" autocomplete="off" placeholder="Give me an instruction…" aria-label="Message JARVIS"><button class="primary" id="sendBtn">Send</button></form>
+  <div class="row between" style="margin-top:9px"><span class="muted tiny" id="chatHint">LOCAL COMMANDS AVAILABLE WITHOUT AI</span><button class="ghost" id="clearChat">Clear chat</button></div>
+ </section>
+ <section class="panel">
+  <h2>02 / Task management</h2>
+  <form class="task-form" id="taskForm">
+   <input id="taskTitle" placeholder="New task…" maxlength="120" required aria-label="Task name">
+   <input id="taskDate" type="date" aria-label="Task date" required>
+   <input id="taskTime" type="time" value="09:00" aria-label="Task time" required>
+   <button class="primary">Add task</button>
+  </form>
+  <div class="row between small muted" style="margin-bottom:8px"><span id="taskCount">0 TASKS</span><button class="ghost" id="clearDone">Clear completed</button></div>
+  <div class="tasklist" id="taskList"><div class="empty">No tasks yet. An unusually peaceful state of affairs.</div></div>
+  <div class="calendarbox">
+   <h3>Google Calendar</h3>
+   <p>Select the tasks you want to put in your calendar, then prepare individual Google Calendar events. Nothing is sent until you save each event in Google.</p>
+   <button class="primary" id="calendarBtn" style="width:100%">Prepare selected calendar events</button>
+   <div class="calendar-links" id="calendarLinks"></div>
+   <div class="tiny muted" style="margin-top:8px">Calendar opens in a new tab. Choose Save in Google Calendar for each event.</div>
+  </div>
+ </section>
+ <section class="panel">
+  <h2>03 / Intelligence core</h2>
+  <div class="row between"><div><h3>On-device AI</h3><div class="tiny muted">WebGPU · no cloud AI account</div></div><badge id="aiBadge" style="display:none"></badge></div>
+  <p class="small muted">The first launch downloads a local language model (approximately 0.9 GB). It runs on your device when supported. Keep this page open while it loads.</p>
+  <button class="primary" id="loadAI" style="width:100%">Initialise local intelligence</button>
+  <div class="progress"><span id="progressBar"></span></div><div class="tiny muted" id="aiStatus">Awaiting initialisation.</div>
+  <div class="setting" style="margin-top:12px"><label for="speakToggle">Speak responses</label><label class="switch"><input type="checkbox" id="speakToggle" checked><span class="slider"></span></label></div>
+  <div class="setting"><label for="voiceSelect">British voice</label><select id="voiceSelect"><option value="">System default</option></select></div>
+  <div class="setting"><label for="rate">Speaking speed</label><input id="rate" type="range" min=".75" max="1.15" step=".05" value=".9" style="max-width:145px"></div>
+  <div class="row" style="margin-top:12px"><button class="ghost" id="stopVoice">Stop speaking</button><button class="ghost" id="voiceInput">Voice input</button></div>
+  <div class="tiny muted" id="voiceStatus" style="margin-top:7px">Voice input depends on Safari support and microphone permission.</div>
+ </section>
+ <section class="panel">
+  <h2>04 / Personal memory</h2>
+  <p class="small muted">Notes you explicitly ask JARVIS to remember are stored in this browser on this device.</p>
+  <form class="row" id="memoryForm"><input id="memoryInput" placeholder="Add a memory…" maxlength="180" required><button>Add</button></form>
+  <div class="memory-list" id="memoryList" style="margin-top:12px"><span class="muted tiny">No saved memories.</span></div>
+  <div class="setting" style="margin-top:12px"><label>Local data</label><button class="danger" id="wipeData">Erase tasks & memories</button></div>
+  <div class="tiny muted" style="margin-top:8px">Data is saved in this browser's local storage. It does not automatically sync between devices or browsers.</div>
+ </section>
+</div>
+<div class="footer">J.A.R.V.I.S. // PRIVATE LOCAL INTERFACE // SYSTEM VERSION 3.0</div>
+</div>
+<script type="module">
+const $ = id => document.getElementById(id);
+const STORE = {tasks:"jarvis3_tasks", memories:"jarvis3_memories", speech:"jarvis3_speech"};
+let tasks = read(STORE.tasks, []);
+let memories = read(STORE.memories, []);
+let engine = null, busy = false, recognition = null, history = [];
+let voices = [];
+
+function read(key, fallback){try{return JSON.parse(localStorage.getItem(key)) ?? fallback}catch{return fallback}}
+function save(){localStorage.setItem(STORE.tasks,JSON.stringify(tasks));localStorage.setItem(STORE.memories,JSON.stringify(memories))}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function uid(){return crypto.randomUUID ? crypto.randomUUID() : String(Date.now())+Math.random().toString(16).slice(2)}
+function localDate(d=new Date()){const x=new Date(d.getTime()-d.getTimezoneOffset()*60000);return x.toISOString().slice(0,10)}
+function updateClock(){const d=new Date();$("clock").textContent=d.toLocaleTimeString("en-GB");$("date").textContent=d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).toUpperCase()}
+setInterval(updateClock,1000);updateClock();$("taskDate").value=localDate();
+
+function say(text){
+ if(!$("speakToggle").checked || !("speechSynthesis" in window))return;
+ speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="en-GB";u.rate=Number($("rate").value);u.pitch=.88;
+ const v=voices.find(v=>v.name===$("voiceSelect").value)||voices.find(v=>v.lang==="en-GB");if(v)u.voice=v;speechSynthesis.speak(u);
+}
+function loadVoices(){voices=speechSynthesis?.getVoices?.()||[];const sel=$("voiceSelect"),old=sel.value;sel.innerHTML='<option value="">System default</option>';voices.filter(v=>v.lang.toLowerCase().startsWith("en-gb")).forEach(v=>{const o=document.createElement("option");o.value=v.name;o.textContent=v.name;sel.append(o)});if(old)sel.value=old}
+if("speechSynthesis" in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+$("speakToggle").checked=read(STORE.speech,true);$("speakToggle").addEventListener("change",()=>{localStorage.setItem(STORE.speech,JSON.stringify($("speakToggle").checked));if(!$("speakToggle").checked)speechSynthesis?.cancel()});
+$("stopVoice").onclick=()=>speechSynthesis?.cancel();
+
+function addMessage(text,who="jarvis"){
+ const el=document.createElement("div");el.className="msg "+who;el.innerHTML=`<span class="who">${who==="user"?"YOU":"J.A.R.V.I.S."}</span>${esc(text)}`;$("chatlog").append(el);$("chatlog").scrollTop=$("chatlog").scrollHeight;
+}
+function reply(text){addMessage(text);say(text)}
+function renderTasks(){
+ const list=$("taskList");list.innerHTML="";
+ if(!tasks.length)list.innerHTML='<div class="empty">No tasks yet. An unusually peaceful state of affairs.</div>';
+ tasks.sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+ tasks.forEach(t=>{
+  const el=document.createElement("div");el.className="task"+(t.done?" done":"");
+  el.innerHTML=`<input type="checkbox" aria-label="Select ${esc(t.title)} for calendar" class="pick" ${t.selected?"checked":""}><div><div class="taskname">${esc(t.title)}</div><div class="taskmeta">${esc(new Date(t.date+"T"+(t.time||"09:00")).toLocaleString("en-GB",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}))}${t.done?" · COMPLETED":""}</div></div><div class="task-actions"><button class="ghost toggle">${t.done?"Undo":"Done"}</button><button class="danger delete">×</button></div>`;
+  el.querySelector(".pick").onchange=e=>{t.selected=e.target.checked;save()};
+  el.querySelector(".toggle").onclick=()=>{t.done=!t.done;save();renderTasks()};
+  el.querySelector(".delete").onclick=()=>{tasks=tasks.filter(x=>x.id!==t.id);save();renderTasks()};
+  list.append(el);
+ });
+ $("taskCount").textContent=`${tasks.length} TASK${tasks.length===1?"":"S"} · ${tasks.filter(t=>!t.done).length} OPEN`;
+}
+$("taskForm").addEventListener("submit",e=>{e.preventDefault();const title=$("taskTitle").value.trim();if(!title)return;tasks.push({id:uid(),title,date:$("taskDate").value,time:$("taskTime").value||"09:00",done:false,selected:true});save();renderTasks();$("taskTitle").value="";$("taskTitle").focus()});
+$("clearDone").onclick=()=>{tasks=tasks.filter(t=>!t.done);save();renderTasks()};
+
+function googleEventUrl(t){
+ const start=new Date(`${t.date}T${t.time||"09:00"}:00`);
+ const end=new Date(start.getTime()+30*60000);
+ const fmt=d=>d.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"");
+ const details="Added from J.A.R.V.I.S.";
+ const url=new URL("https://calendar.google.com/calendar/render");
+ url.searchParams.set("action","TEMPLATE");url.searchParams.set("text",t.title);url.searchParams.set("dates",`${fmt(start)}/${fmt(end)}`);url.searchParams.set("details",details);
+ return url.toString();
+}
+$("calendarBtn").onclick=()=>{
+ const selected=tasks.filter(t=>t.selected&&!t.done);const box=$("calendarLinks");box.innerHTML="";
+ if(!selected.length){box.innerHTML='<div class="tiny muted">Select at least one unfinished task above first.</div>';return}
+ selected.forEach(t=>{const a=document.createElement("a");a.className="cal-link";a.href=googleEventUrl(t);a.target="_blank";a.rel="noopener";a.innerHTML=`<span>${esc(t.title)} <span class="muted">· ${esc(t.date)} ${esc(t.time)}</span></span><strong>OPEN ↗</strong>`;box.append(a)});
+ const note=document.createElement("div");note.className="tiny muted";note.textContent=`${selected.length} event${selected.length===1?"":"s"} prepared. Open each one and press Save in Google Calendar.`;box.prepend(note);
+};
+
+function renderMemories(){const box=$("memoryList");box.innerHTML="";if(!memories.length){box.innerHTML='<span class="muted tiny">No saved memories.</span>';return}memories.forEach((m,i)=>{const el=document.createElement("span");el.className="memory";el.textContent=m;const b=document.createElement("button");b.textContent="×";b.title="Delete memory";b.onclick=()=>{memories.splice(i,1);save();renderMemories()};el.append(b);box.append(el)})}
+$("memoryForm").onsubmit=e=>{e.preventDefault();const v=$("memoryInput").value.trim();if(v){memories.push(v);save();renderMemories();$("memoryInput").value=""}};
+$("wipeData").onclick=()=>{if(confirm("Erase all JARVIS tasks and memories from this browser?")){tasks=[];memories=[];save();renderTasks();renderMemories()}};
+
+function localCommand(input){
+ const s=input.trim(),low=s.toLowerCase();
+ if(low.startsWith("add task ")||low.startsWith("remind me to ")){
+  const title=s.replace(/^add task\s+/i,"").replace(/^remind me to\s+/i,"").trim();if(!title)return "What would you like me to add?";
+  tasks.push({id:uid(),title,date:localDate(),time:"09:00",done:false,selected:true});save();renderTasks();return `Certainly. I've added “${title}” for today at 09:00. You can change its date and time in the task manager.`;
+ }
+ if(low==="read my tasks"||low==="show my tasks"||low==="what are my tasks"){
+  const open=tasks.filter(t=>!t.done);return open.length?`You have ${open.length} open task${open.length===1?"":"s"}. ${open.map(t=>t.title).join(". ")}.`:"You have no outstanding tasks. Remarkably organised.";
+ }
+ if(low.startsWith("remember ")){const m=s.slice(9).trim();if(m){memories.push(m);save();renderMemories();return "I'll keep that in my local memory."}}
+ if(low.includes("what do you remember"))return memories.length?`I currently remember: ${memories.join("; ")}.`:"Nothing has been saved to memory yet.";
+ if(low.includes("what time"))return `It is ${new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}.`;
+ if(low==="help"||low==="what can you do")return "I can manage your tasks and local memories. Try “add task revise astronomy”, “read my tasks”, or “remember my preferred study time is 6pm”. Load the local AI for broader conversation.";
+ return null;
+}
+async function askAI(userText){
+ if(busy)return;busy=true;$("sendBtn").disabled=true;
+ try{
+  if(!engine){reply("My local intelligence core has not been initialised yet. I can still handle task and memory commands.");return}
+  const system=`You are J.A.R.V.I.S., a sophisticated, calm British butler-style personal assistant. Speak polished British English, concise and composed, with occasional dry humour. Never claim internet access, external integrations, or knowledge you do not have. You are running locally on the user's iPad. The user is a secondary-school student, so be age-appropriate. Tasks currently stored: ${tasks.filter(t=>!t.done).map(t=>t.title+" ("+t.date+" "+t.time+")").join("; ")||"none"}. Saved memories: ${memories.join("; ")||"none"}. You cannot directly change tasks unless the user uses the task controls or explicit local commands.`;
+  const msgs=[{role:"system",content:system},...history.slice(-8),{role:"user",content:userText}];
+  const result=await engine.chat.completions.create({messages:msgs,temperature:.65,max_tokens:220});
+  const answer=result.choices?.[0]?.message?.content?.trim()||"I beg your pardon, sir. I couldn't formulate a response.";
+  history.push({role:"user",content:userText},{role:"assistant",content:answer});reply(answer);
+ }catch(err){console.error(err);reply("I encountered a problem generating a response. The local model may still be loading, or the browser may have run short of memory.")}finally{busy=false;$("sendBtn").disabled=false}
+}
+$("chatForm").onsubmit=async e=>{e.preventDefault();const v=$("chatInput").value.trim();if(!v||busy)return;$("chatInput").value="";addMessage(v,"user");const command=localCommand(v);if(command){reply(command);return}await askAI(v)};
+$("clearChat").onclick=()=>{$("chatlog").innerHTML="";history=[];addMessage("Conversation cleared. At your service.")};
+
+$("loadAI").onclick=async()=>{
+ if(engine)return;
+ $("loadAI").disabled=true;$("aiStatus").textContent="Checking WebGPU support…";
+ if(!("gpu" in navigator)){ $("aiStatus").textContent="WebGPU is not available in this browser context. Try opening the published site directly in Safari, not inside an embedded preview."; $("loadAI").disabled=false;$("gpuStatus").textContent="WEBGPU: UNAVAILABLE";$("statusDot").classList.add("off");return}
+ try{
+  const adapter=await navigator.gpu.requestAdapter();if(!adapter)throw new Error("No compatible GPU adapter was found.");
+  $("gpuStatus").textContent="WEBGPU: AVAILABLE";$("aiStatus").textContent="Loading WebLLM engine. The first download is large; keep this page open.";
+  const {CreateMLCEngine}=await import("https://esm.run/@mlc-ai/web-llm");
+  const model="Llama-3.2-1B-Instruct-q4f16_1-MLC";
+  engine=await CreateMLCEngine(model,{initProgressCallback:p=>{const pct=Math.max(0,Math.min(100,Math.round((p.progress||0)*100)));$("progressBar").style.width=pct+"%";$("aiStatus").textContent=p.text||`Downloading model: ${pct}%`}});
+  $("aiStatus").textContent="Local intelligence online."; $("progressBar").style.width="100%";$("loadAI").textContent="Intelligence online";$("aiBadge").textContent="ONLINE";$("aiBadge").style.display="inline";
+  $("chatHint").textContent="LOCAL AI READY · RUNS ON THIS DEVICE";$("statusText").textContent="LOCAL AI ONLINE";
+ }catch(err){console.error(err);engine=null;$("aiStatus").textContent="Could not initialise: "+(err?.message||String(err));$("loadAI").disabled=false;$("gpuStatus").textContent="WEBGPU: ERROR"}
+};
+$("voiceInput").onclick=()=>{
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){$("voiceStatus").textContent="Speech recognition is not supported in this Safari version. You can still type.";return}
+ if(recognition){recognition.stop();recognition=null;return}
+ recognition=new SR();recognition.lang="en-GB";recognition.interimResults=false;recognition.maxAlternatives=1;
+ $("voiceStatus").textContent="Listening…";
+ recognition.onresult=e=>{$("chatInput").value=e.results[0][0].transcript;$("voiceStatus").textContent="Voice captured. Press Send.";};
+ recognition.onerror=e=>$("voiceStatus").textContent="Microphone issue: "+e.error;
+ recognition.onend=()=>{recognition=null};recognition.start();
+};
+renderTasks();renderMemories();
+if(location.protocol==="https:"){$("statusText").textContent="SECURE PAGE · LOCAL DATA STORAGE"}else{$("statusText").textContent="LOCAL SYSTEM READY"}
+</script>
+</body>
+</html>
